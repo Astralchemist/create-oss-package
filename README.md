@@ -108,6 +108,18 @@ Everything `library` ships, plus:
 
 Use this if you're shipping a server-side helper (proxy, middleware, route handler) — basically anything where you want one API that runs in every modern JS environment.
 
+### `cli`
+
+A working executable command-line tool:
+
+- `package.json` `bin` entry mapping the package name to the compiled entry
+- `src/index.ts` already has a `#!/usr/bin/env node` shebang and a working `node:util.parseArgs` flag handler (`-n/--name`, `-v/--version`, `-h/--help`)
+- After `npm run build`, `node dist/index.js <name>` prints `Hello, <name>!`
+- After `npm link`, your bin name resolves system-wide for development
+- After `npm publish`, users `npm install -g <package-name>` or run it via `npx`
+
+Use this if you're shipping a CLI tool — anything with a `bin` entry.
+
 ## Opinions baked in
 
 - **ESM-only.** Dual publish has too many footguns for one tool to manage. If you absolutely need CJS in 2026, fork.
@@ -130,6 +142,17 @@ npm publish --access public              # ship
 ```
 
 Then open `LAUNCH.md` for the announce checklist (Reddit / Discord / dev.to / HN drafts).
+
+## Tests
+
+Snapshot tests run against the generated tree for each template. Every PR is verified to produce byte-for-byte identical output.
+
+```bash
+npm test                    # run snapshots
+npm run test:update         # accept current output as the new baseline
+```
+
+`OSSP_YEAR`, `OSSP_AUTHOR_NAME`, and `OSSP_AUTHOR_EMAIL` env vars exist as test-only escape hatches — they override the values used in `LICENSE` and `package.json` so the snapshots stay deterministic across calendar years and CI runners. They're undocumented in `--help` on purpose; you should never need them in real use.
 
 ## License
 

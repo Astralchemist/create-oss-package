@@ -1,6 +1,6 @@
 {
   "name": "create-oss-package",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Scaffold a publishable TypeScript npm library with CI, README badges, CONTRIBUTING, launch-post template, and a clean first git commit — in one command.",
   "keywords": [
     "scaffold",
@@ -27,6 +27,8 @@
     "build": "tsup",
     "typecheck": "tsc --noEmit",
     "dev": "tsup --watch",
+    "test": "npm run build && node --test test/*.test.js",
+    "test:update": "npm run build && UPDATE_SNAPSHOTS=1 node --test test/*.test.js",
     "prepublishOnly": "npm run build"
   },
   "dependencies": {

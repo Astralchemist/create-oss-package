@@ -198,6 +198,11 @@ export async function gatherAnswers(
         label: 'web-fetch',
         hint: 'Web Fetch API native, includes deployable Next.js example',
       },
+      {
+        value: 'cli',
+        label: 'cli',
+        hint: 'executable command-line tool with bin entry + parseArgs',
+      },
     ];
     const templatePick = (await p.select({
       message: 'Template',

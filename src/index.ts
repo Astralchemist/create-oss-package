@@ -6,7 +6,7 @@ import { gatherAnswers, type FlagSet } from './prompts.js';
 import { scaffold } from './scaffold.js';
 import { gitConfigValue } from './util.js';
 
-const PKG_VERSION = '0.1.0';
+const PKG_VERSION = '0.2.0';
 
 const HELP = `${pc.bold('create-oss-package')} ${pc.dim('v' + PKG_VERSION)}
 
@@ -93,8 +93,10 @@ async function main(): Promise<void> {
 
   const cwdName = positionalName ?? basename(process.cwd());
 
-  const gitAuthor = await gitConfigValue('user.name');
-  const gitEmail = await gitConfigValue('user.email');
+  // OSSP_AUTHOR_NAME / OSSP_AUTHOR_EMAIL are test-only escape hatches so
+  // snapshot tests stay stable across machines. Not in --help on purpose.
+  const gitAuthor = process.env.OSSP_AUTHOR_NAME ?? (await gitConfigValue('user.name'));
+  const gitEmail = process.env.OSSP_AUTHOR_EMAIL ?? (await gitConfigValue('user.email'));
 
   const answers = await gatherAnswers(
     { cwdName, gitAuthor, gitEmail },

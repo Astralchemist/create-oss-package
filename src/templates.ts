@@ -1,4 +1,4 @@
-export type TemplateName = 'library' | 'web-fetch';
+export type TemplateName = 'library' | 'web-fetch' | 'cli';
 
 export interface TemplateFile {
   path: string;
@@ -249,8 +249,45 @@ A short list of things to do (in order) once you're ready to ship.
 > Just shipped \`{{PACKAGE_NAME}}\`: {{DESCRIPTION}}. MIT, zero deps. Would love feedback. github.com/{{GH_USER}}/{{REPO_NAME}}
 `;
 
-function libraryPackageJson(scope: 'library' | 'web-fetch'): string {
-  const sideEffects = '"sideEffects": false,';
+function libraryPackageJson(template: TemplateName): string {
+  if (template === 'cli') {
+    return `{
+  "name": "{{PACKAGE_NAME}}",
+  "version": "0.1.0",
+  "description": "{{DESCRIPTION}}",
+  "keywords": {{KEYWORDS_JSON}},
+  "license": "{{LICENSE}}",
+  "author": "{{AUTHOR_NAME}} <{{AUTHOR_EMAIL}}>",
+  "type": "module",
+  "bin": {
+    "{{PACKAGE_NAME}}": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prepublishOnly": "npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.41",
+    "typescript": "^5.4.0"
+  },
+  "engines": {
+    "node": ">=18.3"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/{{GH_USER}}/{{REPO_NAME}}.git"
+  }
+}
+`;
+  }
+
   return `{
   "name": "{{PACKAGE_NAME}}",
   "version": "0.1.0",
@@ -267,7 +304,7 @@ function libraryPackageJson(scope: 'library' | 'web-fetch'): string {
       "import": "./dist/index.js"
     }
   },
-  ${sideEffects}
+  "sideEffects": false,
   "files": [
     "dist",
     "src",
@@ -513,6 +550,102 @@ const WEBFETCH_EXAMPLE_NEXT_ENV = `/// <reference types="next" />
 /// <reference types="next/image-types/global" />
 `;
 
+const CLI_SRC_INDEX = `#!/usr/bin/env node
+import { parseArgs } from 'node:util';
+
+const VERSION = '0.1.0';
+
+const HELP = \`{{PACKAGE_NAME}} v\${VERSION}
+
+{{DESCRIPTION}}
+
+Usage:
+  {{PACKAGE_NAME}} [name] [options]
+
+Options:
+  -n, --name <value>   Name to greet
+  -v, --version        Print version
+  -h, --help           Show this help
+\`;
+
+async function main(): Promise<void> {
+  const parsed = parseArgs({
+    allowPositionals: true,
+    strict: true,
+    options: {
+      name: { type: 'string', short: 'n' },
+      version: { type: 'boolean', short: 'v', default: false },
+      help: { type: 'boolean', short: 'h', default: false },
+    },
+  });
+
+  if (parsed.values.help) {
+    console.log(HELP);
+    return;
+  }
+  if (parsed.values.version) {
+    console.log(VERSION);
+    return;
+  }
+
+  const name = (parsed.values.name as string | undefined) ?? parsed.positionals[0] ?? 'world';
+  console.log(\`Hello, \${name}!\`);
+}
+
+main().catch((error: unknown) => {
+  const message = error instanceof Error ? error.message : 'unknown error';
+  console.error(\`{{PACKAGE_NAME}}: \${message}\`);
+  process.exit(1);
+});
+`;
+
+const CLI_README = `# {{PACKAGE_NAME}}
+
+[![CI](https://github.com/{{GH_USER}}/{{REPO_NAME}}/actions/workflows/ci.yml/badge.svg)](https://github.com/{{GH_USER}}/{{REPO_NAME}}/actions/workflows/ci.yml)
+[![npm version](https://img.shields.io/npm/v/{{PACKAGE_NAME}}.svg)](https://www.npmjs.com/package/{{PACKAGE_NAME}})
+[![npm downloads](https://img.shields.io/npm/dm/{{PACKAGE_NAME}}.svg)](https://www.npmjs.com/package/{{PACKAGE_NAME}})
+[![License: {{LICENSE}}](https://img.shields.io/badge/License-{{LICENSE}}-yellow.svg)](./LICENSE)
+
+{{DESCRIPTION}}
+
+## Install
+
+\`\`\`bash
+npm install -g {{PACKAGE_NAME}}
+# or
+npx {{PACKAGE_NAME}}
+\`\`\`
+
+## Use
+
+\`\`\`bash
+{{PACKAGE_NAME}} world
+# → Hello, world!
+
+{{PACKAGE_NAME}} --help
+\`\`\`
+
+## Develop
+
+\`\`\`bash
+git clone https://github.com/{{GH_USER}}/{{REPO_NAME}}.git
+cd {{REPO_NAME}}
+npm install
+npm run build
+
+# Run without installing globally
+node dist/index.js --help
+
+# Or link it so the bin name resolves system-wide
+npm link
+{{PACKAGE_NAME}} --help
+\`\`\`
+
+## License
+
+{{LICENSE}}
+`;
+
 const WEBFETCH_EXAMPLE_README = `# {{PACKAGE_NAME}} example
 
 Minimal Next.js App Router app demoing the library.
@@ -540,6 +673,11 @@ export function renderTemplate(template: TemplateName, vars: TemplateVars): Temp
     files.push(
       { path: 'src/index.ts', content: LIBRARY_SRC_INDEX },
       { path: 'README.md', content: LIBRARY_README },
+    );
+  } else if (template === 'cli') {
+    files.push(
+      { path: 'src/index.ts', content: CLI_SRC_INDEX },
+      { path: 'README.md', content: CLI_README },
     );
   } else {
     files.push(

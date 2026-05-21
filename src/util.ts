@@ -144,7 +144,9 @@ export function substituteVars(content: string, vars: Record<string, unknown>): 
 }
 
 export function currentYear(): string {
-  return String(new Date().getFullYear());
+  // OSSP_YEAR is a test-only escape hatch so snapshot tests stay deterministic
+  // across calendar years. Not documented in --help on purpose.
+  return process.env.OSSP_YEAR ?? String(new Date().getFullYear());
 }
 
 export function escapeRegex(input: string): string {

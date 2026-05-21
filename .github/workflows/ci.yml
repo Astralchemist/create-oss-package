@@ -24,11 +24,11 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run build
+      - run: npm test
 
-      - name: Smoke test the built CLI
+      - name: End-to-end smoke test (library template builds clean)
         run: |
           node dist/index.js --version
-          # Scaffold a throwaway package and verify it builds clean
           cd /tmp && rm -rf smoke-test
           node $GITHUB_WORKSPACE/dist/index.js smoke-test \
             --description "smoke test" \
