@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [18.x, 20.x, 22.x]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+
+      - name: Smoke test the built CLI
+        run: |
+          node dist/index.js --version
+          # Scaffold a throwaway package and verify it builds clean
+          cd /tmp && rm -rf smoke-test
+          node $GITHUB_WORKSPACE/dist/index.js smoke-test \
+            --description "smoke test" \
+            --gh-user testuser \
+            --template library \
+            --license MIT \
+            --no-install \
+            --no-git \
+            --yes
+          cd smoke-test && npm install && npm run typecheck && npm run build

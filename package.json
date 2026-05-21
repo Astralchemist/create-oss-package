@@ -1,0 +1,48 @@
+{
+  "name": "create-oss-package",
+  "version": "0.1.0",
+  "description": "Scaffold a publishable TypeScript npm library with CI, README badges, CONTRIBUTING, launch-post template, and a clean first git commit — in one command.",
+  "keywords": [
+    "scaffold",
+    "starter",
+    "template",
+    "typescript",
+    "npm",
+    "open-source",
+    "library",
+    "boilerplate",
+    "cli"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "create-oss-package": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "dev": "tsup --watch",
+    "prepublishOnly": "npm run build"
+  },
+  "dependencies": {
+    "@clack/prompts": "^0.7.0",
+    "picocolors": "^1.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.41",
+    "tsup": "^8.0.0",
+    "typescript": "^5.4.0"
+  },
+  "engines": {
+    "node": ">=18.3"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Astralchemist/create-oss-package.git"
+  }
+}
